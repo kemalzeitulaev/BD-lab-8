@@ -1,0 +1,38 @@
+const path = require("node:path");
+require("dotenv").config({ path: path.join(__dirname, "../.env") });
+
+const cors = require("cors");
+const express = require("express");
+const db = require("./models");
+
+const app = express();
+const port = Number(process.env.NODE_DOCKER_PORT || 8080);
+
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.get("/", (_req, res) => {
+  res.json({ message: "Добро пожаловать в API интернет-магазина электроники." });
+});
+
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok", service: "electronics-store-api" });
+});
+
+async function start() {
+  try {
+    await db.sequelize.authenticate();
+    await db.sequelize.sync();
+    console.log("Подключение к PostgreSQL установлено, модели синхронизированы.");
+
+    app.listen(port, "0.0.0.0", () => {
+      console.log(`Сервер запущен на порту ${port}.`);
+    });
+  } catch (error) {
+    console.error("Не удалось запустить приложение:", error.message);
+    process.exit(1);
+  }
+}
+
+start();

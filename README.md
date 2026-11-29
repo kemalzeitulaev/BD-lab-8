@@ -10,7 +10,7 @@
 - `app/config` — подключение к PostgreSQL через переменные окружения.
 - `app/models` — модели категорий, производителей и товаров на Sequelize.
 - `docker-compose.yml` — контейнеры приложения и PostgreSQL с постоянным томом данных.
-- `Dockerfile` — сборка контейнера Node.js.
+- `app/Dockerfile` — сборка контейнера Node.js 22.
 
 ## Запуск
 
@@ -43,16 +43,29 @@ docker compose down -v
 
 ## Локальный запуск API
 
-Для локальной разработки установите Node.js 18 или новее и запустите PostgreSQL с настройками из `.env.sample`. Затем:
+Для локальной разработки установите Node.js 22. Из корня проекта подготовьте настройки и запустите только базу данных в Docker:
 
 ```sh
-set -a
-source .env
-set +a
+cp .env.sample .env
+docker compose up -d postgresdb
 cd app
-npm install
+npm ci
 npm start
 ```
+
+Локальный сервер откроется на <http://localhost:8080/>. Приложение автоматически читает `.env` из корня проекта. Параметры `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` при необходимости переопределяют настройки PostgreSQL.
+
+## Подключение через pgAdmin
+
+В окне регистрации сервера укажите имя `Electronics Store`, хост `localhost`, порт `5433`, базу `electronics_store`, пользователя `postgres` и пароль из `.env` (пример: `change-me-local`). Эти значения должны соответствовать вашим настройкам. CLI внутри контейнера:
+
+```sh
+docker compose exec postgresdb sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+## Фиксация результата лабораторной
+
+После запуска выполните `docker compose ps`: оба сервиса должны работать, а у `postgresdb` должен быть статус `healthy`. Откройте <http://localhost:6868/>: сервер вернёт приветствие в JSON. В логах `docker compose logs app` появится сообщение о подключении к PostgreSQL и синхронизации моделей. Для отчёта можно сохранить снимки этих трёх результатов. Эти действия требуют установленного и запущенного Docker Desktop.
 
 ## Модели данных
 
