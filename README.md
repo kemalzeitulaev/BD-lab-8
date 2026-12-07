@@ -21,7 +21,7 @@ cp .env.sample .env
 docker compose up --build -d
 ```
 
-API будет доступно по адресу <http://localhost:6868/>. Проверить состояние приложения можно запросом <http://localhost:6868/health>. PostgreSQL опубликован на порту `5433` хост-машины; внутри Compose приложение подключается к `postgresdb:5432`.
+API будет доступно по адресу <http://localhost:6868/>. Проверить состояние приложения можно запросом <http://localhost:6868/health>. PostgreSQL опубликован на порту `5434` хост-машины; внутри Compose приложение подключается к `postgresdb:5432`. Порт `5432` на этом компьютере занимает системный PostgreSQL, порт `5433` — Postgres.app, поэтому контейнер публикуется на свободном порту `5434`.
 
 Посмотреть логи:
 
@@ -57,7 +57,7 @@ npm start
 
 ## Подключение через pgAdmin
 
-В окне регистрации сервера укажите имя `Electronics Store`, хост `localhost`, порт `5433`, базу `electronics_store`, пользователя `postgres` и пароль из `.env` (пример: `change-me-local`). Эти значения должны соответствовать вашим настройкам. CLI внутри контейнера:
+В окне регистрации сервера укажите имя `Electronics Store`, хост `localhost`, порт `5434`, базу `electronics_store`, пользователя `postgres` и пароль из `.env` (`123456`). Эти значения должны соответствовать вашим настройкам. CLI внутри контейнера:
 
 ```sh
 docker compose exec postgresdb sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
@@ -73,4 +73,4 @@ docker compose exec postgresdb sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
 
 ## Настройки подключения
 
-Параметры находятся в `.env.sample`. Файл `.env` содержит локальные настройки и исключён из Git. В Docker Compose для приложения используется имя сервиса базы `postgresdb`, а для подключения с компьютера — `localhost:5433`.
+Параметры находятся в `.env.sample`. Файл `.env` содержит локальные настройки и исключён из Git. В Docker Compose для приложения используется имя сервиса базы `postgresdb`, а для подключения с компьютера — `localhost:5434`.
