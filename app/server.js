@@ -1,3 +1,4 @@
+const { readFile } = require("node:fs/promises");
 const path = require("node:path");
 require("dotenv").config({ path: path.join(__dirname, "../.env") });
 
@@ -23,7 +24,12 @@ app.get("/health", (_req, res) => {
 async function start() {
   try {
     await db.sequelize.authenticate();
-    await db.sequelize.sync();
+    const schemaRules = await readFile(path.join(__dirname, "models/schema-rules.sql"), "utf8");
+    await db.sequelize.transaction(async (transaction) => {
+      await db.sequelize.query("SELECT pg_advisory_xact_lock(9009)", { transaction });
+      await db.sequelize.sync({ transaction });
+      await db.sequelize.query(schemaRules, { transaction });
+    });
     console.log("Подключение к PostgreSQL установлено, модели синхронизированы.");
 
     app.listen(port, "0.0.0.0", () => {

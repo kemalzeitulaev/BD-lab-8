@@ -1,35 +1,11 @@
 module.exports = (sequelize, DataTypes) => sequelize.define("product", {
-  sku: {
-    type: DataTypes.STRING(64),
-    allowNull: false,
-    unique: true
-  },
-  name: {
-    type: DataTypes.STRING(180),
-    allowNull: false
-  },
-  description: {
-    type: DataTypes.TEXT
-  },
-  price: {
-    type: DataTypes.DECIMAL(12, 2),
-    allowNull: false,
-    validate: { min: 0 }
-  },
-  warrantyMonths: {
-    type: DataTypes.SMALLINT,
-    allowNull: false,
-    defaultValue: 12,
-    validate: { min: 0 }
-  },
-  specifications: {
-    type: DataTypes.JSONB,
-    allowNull: false,
-    defaultValue: {}
-  },
-  isActive: {
-    type: DataTypes.BOOLEAN,
-    allowNull: false,
-    defaultValue: true
-  }
+  name: { type: DataTypes.STRING(150), allowNull: false, unique: true },
+  sku: { type: DataTypes.STRING(40), allowNull: false, unique: true },
+  categoryId: { type: DataTypes.INTEGER, allowNull: false },
+  manufacturerId: { type: DataTypes.INTEGER, allowNull: false },
+  model: { type: DataTypes.STRING(50) },
+  description: { type: DataTypes.STRING(256) },
+  warrantyMonths: { type: DataTypes.INTEGER, allowNull: false },
+  weight: { type: DataTypes.DECIMAL(6, 2) },
+  isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true }
 });
