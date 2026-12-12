@@ -19,4 +19,5 @@ module.exports = (db) => {
   link(db.Product, db.Stock, "productId");
   link(db.Warehouse, db.Stock, "warehouseId");
   link(db.Product, db.Price, "productId");
+  link(db.Price, db.OrderItem, "priceId");
 };
