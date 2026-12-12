@@ -22,6 +22,8 @@ module.exports = (db) => {
   link(db.Client, db.Order, "clientId");
   link(db.Employee, db.Order, "employeeId", "SET NULL");
   link(db.OrderStatus, db.Order, "statusId");
+  link(db.Order, db.OrderItem, "orderId", "CASCADE");
+  link(db.Product, db.OrderItem, "productId");
   link(db.Price, db.OrderItem, "priceId");
   link(db.Order, db.Payment, "orderId");
   db.Order.hasOne(db.Delivery, { foreignKey: "orderId", onDelete: "RESTRICT" });

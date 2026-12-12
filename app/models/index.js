@@ -32,13 +32,4 @@ const db = {
 
 require("./references.model")(db);
 
-// Declare both directions with the same foreign key and deletion rule.
-function link(parent, child, foreignKey, onDelete = "RESTRICT") {
-  parent.hasMany(child, { foreignKey, onDelete });
-  child.belongsTo(parent, { foreignKey, onDelete });
-}
-
-link(db.Order, db.OrderItem, "orderId", "CASCADE");
-link(db.Product, db.OrderItem, "productId");
-
 module.exports = db;
