@@ -38,7 +38,6 @@ function link(parent, child, foreignKey, onDelete = "RESTRICT") {
   child.belongsTo(parent, { foreignKey, onDelete });
 }
 
-link(db.Product, db.Price, "productId");
 link(db.Client, db.Order, "clientId");
 link(db.Employee, db.Order, "employeeId", "SET NULL");
 link(db.OrderStatus, db.Order, "statusId");
