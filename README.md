@@ -18,6 +18,18 @@ curl http://localhost:6869/health
 
 С хоста клиент PostgreSQL подключается к `127.0.0.1:5435`. Имя базы, пользователь и пароль берутся из файла настроек. Контейнер приложения использует адрес `postgresdb:5432`. API сохраняет маршруты `/` и `/health`.
 
+## ЛР № 10
+
+Запустите проект из репозитория с отдельной базой и портами для ЛР № 10.
+
+```sh
+POSTGRES_DB=electronics_store_lab10 POSTGRES_LOCAL_PORT=5436 NODE_LOCAL_PORT=6870 \
+  docker compose -p bd-lab-10 up -d --build
+curl http://127.0.0.1:6870/health
+```
+
+В pgAdmin подключитесь к `127.0.0.1:5436`, база `electronics_store_lab10`. Имя пользователя и пароль берутся из `.env` или из значений по умолчанию в Compose. [Отчёт по ЛР № 10](reports/lab-10/).
+
 ## Модель данных
 
 - Каталог: `categories`, `manufacturers`, `products`, `parameters`, `product_features`.
