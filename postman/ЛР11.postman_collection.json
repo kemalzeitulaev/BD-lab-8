@@ -1,0 +1,677 @@
+{
+  "info": {
+    "name": "ЛР 11 — Интернет-магазин электроники",
+    "description": "Сначала создаются восемь товарных групп, затем проверяются чтение, изменение и удаление. Для изменения и удаления используется отдельная временная категория.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:6871"
+    },
+    {
+      "key": "g1",
+      "value": ""
+    },
+    {
+      "key": "g2",
+      "value": ""
+    },
+    {
+      "key": "g21",
+      "value": ""
+    },
+    {
+      "key": "g22",
+      "value": ""
+    },
+    {
+      "key": "g23",
+      "value": ""
+    },
+    {
+      "key": "g3",
+      "value": ""
+    },
+    {
+      "key": "g31",
+      "value": ""
+    },
+    {
+      "key": "g32",
+      "value": ""
+    },
+    {
+      "key": "temporaryId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Иерархия категорий",
+      "item": [
+        {
+          "name": "POST Group 1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Group 1\",\n  \"parentId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const name = \"Group 1\";",
+                  "const expectedParent = null;",
+                  "function verify(row) {",
+                  "    pm.test(\"Название, идентификатор и родительская категория\", () => {",
+                  "        pm.expect(row).to.be.an(\"object\");",
+                  "        pm.expect(row.name).to.eql(name);",
+                  "        pm.expect(row.id).to.be.a(\"number\");",
+                  "        pm.expect(row.parentId).to.eql(expectedParent);",
+                  "    });",
+                  "    if (row && row.parentId === expectedParent) pm.collectionVariables.set(\"g1\", row.id);",
+                  "}",
+                  "pm.test(\"201 при создании / 409 при повторном запуске\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    verify(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/goodsgroups\"), (error, response) => {",
+                  "        pm.test(\"Существующая категория читается\", () => {",
+                  "            pm.expect(error).to.be.null;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "        if (!error && response.code === 200) verify(response.json().find(row => row.name === name));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Group 2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Group 2\",\n  \"parentId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const name = \"Group 2\";",
+                  "const expectedParent = null;",
+                  "function verify(row) {",
+                  "    pm.test(\"Название, идентификатор и родительская категория\", () => {",
+                  "        pm.expect(row).to.be.an(\"object\");",
+                  "        pm.expect(row.name).to.eql(name);",
+                  "        pm.expect(row.id).to.be.a(\"number\");",
+                  "        pm.expect(row.parentId).to.eql(expectedParent);",
+                  "    });",
+                  "    if (row && row.parentId === expectedParent) pm.collectionVariables.set(\"g2\", row.id);",
+                  "}",
+                  "pm.test(\"201 при создании / 409 при повторном запуске\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    verify(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/goodsgroups\"), (error, response) => {",
+                  "        pm.test(\"Существующая категория читается\", () => {",
+                  "            pm.expect(error).to.be.null;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "        if (!error && response.code === 200) verify(response.json().find(row => row.name === name));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Group 2.1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Group 2.1\",\n  \"parentId\": {{g2}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const name = \"Group 2.1\";",
+                  "const expectedParent = Number(pm.collectionVariables.get(\"g2\"));",
+                  "function verify(row) {",
+                  "    pm.test(\"Название, идентификатор и родительская категория\", () => {",
+                  "        pm.expect(row).to.be.an(\"object\");",
+                  "        pm.expect(row.name).to.eql(name);",
+                  "        pm.expect(row.id).to.be.a(\"number\");",
+                  "        pm.expect(row.parentId).to.eql(expectedParent);",
+                  "    });",
+                  "    if (row && row.parentId === expectedParent) pm.collectionVariables.set(\"g21\", row.id);",
+                  "}",
+                  "pm.test(\"201 при создании / 409 при повторном запуске\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    verify(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/goodsgroups\"), (error, response) => {",
+                  "        pm.test(\"Существующая категория читается\", () => {",
+                  "            pm.expect(error).to.be.null;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "        if (!error && response.code === 200) verify(response.json().find(row => row.name === name));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Group 2.2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Group 2.2\",\n  \"parentId\": {{g2}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const name = \"Group 2.2\";",
+                  "const expectedParent = Number(pm.collectionVariables.get(\"g2\"));",
+                  "function verify(row) {",
+                  "    pm.test(\"Название, идентификатор и родительская категория\", () => {",
+                  "        pm.expect(row).to.be.an(\"object\");",
+                  "        pm.expect(row.name).to.eql(name);",
+                  "        pm.expect(row.id).to.be.a(\"number\");",
+                  "        pm.expect(row.parentId).to.eql(expectedParent);",
+                  "    });",
+                  "    if (row && row.parentId === expectedParent) pm.collectionVariables.set(\"g22\", row.id);",
+                  "}",
+                  "pm.test(\"201 при создании / 409 при повторном запуске\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    verify(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/goodsgroups\"), (error, response) => {",
+                  "        pm.test(\"Существующая категория читается\", () => {",
+                  "            pm.expect(error).to.be.null;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "        if (!error && response.code === 200) verify(response.json().find(row => row.name === name));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Group 2.3",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Group 2.3\",\n  \"parentId\": {{g2}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const name = \"Group 2.3\";",
+                  "const expectedParent = Number(pm.collectionVariables.get(\"g2\"));",
+                  "function verify(row) {",
+                  "    pm.test(\"Название, идентификатор и родительская категория\", () => {",
+                  "        pm.expect(row).to.be.an(\"object\");",
+                  "        pm.expect(row.name).to.eql(name);",
+                  "        pm.expect(row.id).to.be.a(\"number\");",
+                  "        pm.expect(row.parentId).to.eql(expectedParent);",
+                  "    });",
+                  "    if (row && row.parentId === expectedParent) pm.collectionVariables.set(\"g23\", row.id);",
+                  "}",
+                  "pm.test(\"201 при создании / 409 при повторном запуске\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    verify(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/goodsgroups\"), (error, response) => {",
+                  "        pm.test(\"Существующая категория читается\", () => {",
+                  "            pm.expect(error).to.be.null;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "        if (!error && response.code === 200) verify(response.json().find(row => row.name === name));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Group 3",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Group 3\",\n  \"parentId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const name = \"Group 3\";",
+                  "const expectedParent = null;",
+                  "function verify(row) {",
+                  "    pm.test(\"Название, идентификатор и родительская категория\", () => {",
+                  "        pm.expect(row).to.be.an(\"object\");",
+                  "        pm.expect(row.name).to.eql(name);",
+                  "        pm.expect(row.id).to.be.a(\"number\");",
+                  "        pm.expect(row.parentId).to.eql(expectedParent);",
+                  "    });",
+                  "    if (row && row.parentId === expectedParent) pm.collectionVariables.set(\"g3\", row.id);",
+                  "}",
+                  "pm.test(\"201 при создании / 409 при повторном запуске\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    verify(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/goodsgroups\"), (error, response) => {",
+                  "        pm.test(\"Существующая категория читается\", () => {",
+                  "            pm.expect(error).to.be.null;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "        if (!error && response.code === 200) verify(response.json().find(row => row.name === name));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Group 3.1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Group 3.1\",\n  \"parentId\": {{g3}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const name = \"Group 3.1\";",
+                  "const expectedParent = Number(pm.collectionVariables.get(\"g3\"));",
+                  "function verify(row) {",
+                  "    pm.test(\"Название, идентификатор и родительская категория\", () => {",
+                  "        pm.expect(row).to.be.an(\"object\");",
+                  "        pm.expect(row.name).to.eql(name);",
+                  "        pm.expect(row.id).to.be.a(\"number\");",
+                  "        pm.expect(row.parentId).to.eql(expectedParent);",
+                  "    });",
+                  "    if (row && row.parentId === expectedParent) pm.collectionVariables.set(\"g31\", row.id);",
+                  "}",
+                  "pm.test(\"201 при создании / 409 при повторном запуске\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    verify(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/goodsgroups\"), (error, response) => {",
+                  "        pm.test(\"Существующая категория читается\", () => {",
+                  "            pm.expect(error).to.be.null;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "        if (!error && response.code === 200) verify(response.json().find(row => row.name === name));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Group 3.2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Group 3.2\",\n  \"parentId\": {{g3}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const name = \"Group 3.2\";",
+                  "const expectedParent = Number(pm.collectionVariables.get(\"g3\"));",
+                  "function verify(row) {",
+                  "    pm.test(\"Название, идентификатор и родительская категория\", () => {",
+                  "        pm.expect(row).to.be.an(\"object\");",
+                  "        pm.expect(row.name).to.eql(name);",
+                  "        pm.expect(row.id).to.be.a(\"number\");",
+                  "        pm.expect(row.parentId).to.eql(expectedParent);",
+                  "    });",
+                  "    if (row && row.parentId === expectedParent) pm.collectionVariables.set(\"g32\", row.id);",
+                  "}",
+                  "pm.test(\"201 при создании / 409 при повторном запуске\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    verify(pm.response.json());",
+                  "} else if (pm.response.code === 409) {",
+                  "    pm.sendRequest(pm.variables.replaceIn(\"{{baseUrl}}/api/goodsgroups\"), (error, response) => {",
+                  "        pm.test(\"Существующая категория читается\", () => {",
+                  "            pm.expect(error).to.be.null;",
+                  "            pm.expect(response.code).to.eql(200);",
+                  "        });",
+                  "        if (!error && response.code === 200) verify(response.json().find(row => row.name === name));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Проверка CRUD категорий",
+      "item": [
+        {
+          "name": "GET все группы",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/goodsgroups"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json();",
+                  "pm.test(\"Три корневые и пять дочерних групп\", () => {",
+                  "    const expected = {",
+                  "        \"Group 1\": null, \"Group 2\": null, \"Group 3\": null,",
+                  "        \"Group 2.1\": \"g2\", \"Group 2.2\": \"g2\", \"Group 2.3\": \"g2\",",
+                  "        \"Group 3.1\": \"g3\", \"Group 3.2\": \"g3\"",
+                  "    };",
+                  "    for (const [name, parent] of Object.entries(expected)) {",
+                  "        const row = rows.find(item => item.name === name);",
+                  "        pm.expect(row, name).to.be.an(\"object\");",
+                  "        pm.expect(row.parentId, name).to.eql(parent ? Number(pm.collectionVariables.get(parent)) : null);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Group 2.1 по ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/goodsgroups/{{g21}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 и правильная категория\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const row = pm.response.json();",
+                  "    pm.expect(row.name).to.eql(\"Group 2.1\");",
+                  "    pm.expect(row.parentId).to.eql(Number(pm.collectionVariables.get(\"g2\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST временная группа",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"ЛР11 — временная {{$timestamp}}\",\"parentId\":null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"temporaryId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT описание временной группы",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/goodsgroups/{{temporaryId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\":\"Проверка обновления\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 и новое описание\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().description).to.eql(\"Проверка обновления\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE временная группа",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/goodsgroups/{{temporaryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET после удаления",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/goodsgroups/{{temporaryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
