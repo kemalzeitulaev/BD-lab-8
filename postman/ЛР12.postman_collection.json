@@ -1,0 +1,1080 @@
+{
+  "info": {
+    "name": "ЛР 12 · Интернет-магазин электроники",
+    "description": "Сначала создаются учебные записи через API ЛР 11, затем проверяются восемь маршрутов с raw SQL. При каждом прогоне используется уникальный суффикс записей. Запускайте коллекцию целиком на отдельной учебной базе ЛР 12.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:6872"
+    }
+  ],
+  "item": [
+    {
+      "name": "Подготовка данных",
+      "item": [
+        {
+          "name": "Проверить API",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"run\", Date.now().toString(36) + \"-\" + Math.random().toString(36).slice(2, 6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Сервис готов\", () => { pm.expect(pm.response.json().status).to.eql(\"ok\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          },
+          "response": []
+        },
+        {
+          "name": "Создать родительскую категорию",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"parentId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Электроника {{run}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать категорию ноутбуков",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"categoryId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/goodsgroups",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ноутбуки {{run}}\",\n  \"description\": \"Учебная категория ЛР 12\",\n  \"parentId\": {{parentId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать производителя",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"manufacturerId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/manufacturers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vector {{run}}\",\n  \"country\": \"Россия\",\n  \"supportPhone\": \"+7 800 555-01-12\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать активный товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"productId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{categoryId}},\n  \"manufacturerId\": {{manufacturerId}},\n  \"warrantyMonths\": 24,\n  \"name\": \"Ноутбук Vector 14 {{run}}\",\n  \"sku\": \"VECTOR14-{{run}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать архивный товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"archivedId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{categoryId}},\n  \"manufacturerId\": {{manufacturerId}},\n  \"warrantyMonths\": 24,\n  \"name\": \"Ноутбук Vector 13 {{run}}\",\n  \"sku\": \"VECTOR13-{{run}}\",\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать основной склад",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"warehouseId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/warehouses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Основной склад {{run}}\",\n  \"address\": \"Симферополь, ул. Складская, 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать второй склад",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"secondWarehouseId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/warehouses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Второй склад {{run}}\",\n  \"address\": \"Симферополь, ул. Складская, 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Добавить остаток 12, резерв 7",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/stocks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"warehouseId\": {{warehouseId}},\n  \"quantity\": 12,\n  \"reserved\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Добавить остаток 4, резерв 3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/stocks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"warehouseId\": {{secondWarehouseId}},\n  \"quantity\": 4,\n  \"reserved\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Добавить базовую цену",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"basePriceId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/prices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"price\": 69990,\n  \"dateFrom\": \"2025-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Добавить акционную цену",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"priceId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/prices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"price\": 64990,\n  \"discount\": 5,\n  \"dateFrom\": \"2026-01-01\",\n  \"dateTo\": \"2026-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Добавить будущую цену",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/prices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{productId}},\n  \"price\": 71990,\n  \"dateFrom\": \"2099-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать клиента",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"clientId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/clients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Иван\",\n  \"lastName\": \"Иванов\",\n  \"phone\": \"+7 900 000-00-12\",\n  \"email\": \"lr12+{{run}}@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать статус заказа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"statusId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/order-statuses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Новый {{run}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать альтернативный статус",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"otherStatusId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/order-statuses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Оплачен {{run}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать заказ в нужном статусе",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"orderId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"statusId\": {{statusId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Создать заказ в другом статусе",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Получен числовой id\", () => { pm.expect(typeof pm.response.json().id).to.eql(\"number\"); });",
+                  "pm.collectionVariables.set(\"otherOrderId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{clientId}},\n  \"statusId\": {{otherStatusId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Добавить позицию заказа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/order-items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"productId\": {{productId}},\n  \"priceId\": {{basePriceId}},\n  \"quantity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Проверка запросов",
+      "item": [
+        {
+          "name": "01. Название категории",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Ответ содержит только название\", () => { pm.expect(pm.response.json()).to.eql({ name: pm.variables.replaceIn(\"Ноутбуки {{run}}\") }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/{{productId}}/goodsgroupname"
+          },
+          "response": []
+        },
+        {
+          "name": "02. Полная категория",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Найдена нужная категория\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"categoryId\"))); });",
+                  "pm.test(\"Маппинг parent_id\", () => { pm.expect(pm.response.json().parentId).to.eql(Number(pm.collectionVariables.get(\"parentId\"))); });",
+                  "pm.test(\"Сохранено описание\", () => { pm.expect(pm.response.json().description).to.eql(\"Учебная категория ЛР 12\"); });",
+                  "pm.test(\"Маппинг created_at и updated_at\", () => { pm.expect(pm.response.json()).to.include.all.keys(\"createdAt\", \"updatedAt\"); });",
+                  "pm.test(\"Поля модели\", () => { pm.expect(pm.response.json()).not.to.have.property(\"parent_id\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/{{productId}}/goodsgroup"
+          },
+          "response": []
+        },
+        {
+          "name": "03. Производитель",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Найден нужный производитель\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"manufacturerId\"))); });",
+                  "pm.test(\"Маппинг support_phone\", () => { pm.expect(pm.response.json().supportPhone).to.eql(\"+7 800 555-01-12\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/{{productId}}/manufacturer"
+          },
+          "response": []
+        },
+        {
+          "name": "04. Остатки при пороге 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Прошёл один склад\", () => { pm.expect(pm.response.json().length).to.eql(1); });",
+                  "pm.test(\"Маппинг складского ключа\", () => { pm.expect(pm.response.json()[0].warehouseId).to.eql(Number(pm.collectionVariables.get(\"warehouseId\"))); });",
+                  "pm.test(\"Доступно пять единиц\", () => { pm.expect(pm.response.json()[0].quantity - pm.response.json()[0].reserved).to.eql(5); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/{{productId}}/stocks?minAvailable=2"
+          },
+          "response": []
+        },
+        {
+          "name": "Остатки с порогом по умолчанию",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Два склада отсортированы по ключу\", () => { pm.expect(pm.response.json().map(row => row.warehouseId)).to.eql([Number(pm.collectionVariables.get(\"warehouseId\")), Number(pm.collectionVariables.get(\"secondWarehouseId\"))]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/{{productId}}/stocks"
+          },
+          "response": []
+        },
+        {
+          "name": "Остатки без совпадений",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Пустой массив\", () => { pm.expect(pm.response.json()).to.eql([]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/{{productId}}/stocks?minAvailable=6"
+          },
+          "response": []
+        },
+        {
+          "name": "05. Цена на последний день акции",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Выбрана последняя действующая цена\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"priceId\"))); });",
+                  "pm.test(\"Цена\", () => { pm.expect(Number(pm.response.json().price)).to.eql(64990); });",
+                  "pm.test(\"Маппинг date_to\", () => { pm.expect(pm.response.json().dateTo).to.eql(\"2026-12-31\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/{{productId}}/price?date=2026-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "Цена после окончания акции",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Действует базовая цена\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"basePriceId\"))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/{{productId}}/price?date=2027-01-01"
+          },
+          "response": []
+        },
+        {
+          "name": "06. Активные товары категории",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Архивный товар исключён\", () => { pm.expect(pm.response.json().map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"productId\"))]); });",
+                  "pm.test(\"Маппинг warranty_months\", () => { pm.expect(pm.response.json()[0].warrantyMonths).to.eql(24); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goodsgroups/{{categoryId}}/goods"
+          },
+          "response": []
+        },
+        {
+          "name": "07. Позиции заказа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"В заказе одна позиция\", () => { pm.expect(pm.response.json().length).to.eql(1); });",
+                  "pm.test(\"Маппинг составного ключа\", () => { pm.expect([pm.response.json()[0].orderId, pm.response.json()[0].productId]).to.eql([Number(pm.collectionVariables.get(\"orderId\")), Number(pm.collectionVariables.get(\"productId\"))]); });",
+                  "pm.test(\"Количество в позиции\", () => { pm.expect(pm.response.json()[0].quantity).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/items"
+          },
+          "response": []
+        },
+        {
+          "name": "08. Заказы клиента в заданном статусе",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Заказ с другим статусом исключён\", () => { pm.expect(pm.response.json().map(row => row.id)).to.eql([Number(pm.collectionVariables.get(\"orderId\"))]); });",
+                  "pm.test(\"Маппинг client_id\", () => { pm.expect(pm.response.json()[0].clientId).to.eql(Number(pm.collectionVariables.get(\"clientId\"))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/{{clientId}}/orders?statusId={{statusId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "CRUD товара из ЛР 11",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Маршрут чтения товара работает\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"productId\"))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Несуществующий товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/2147483647/goodsgroup"
+          },
+          "response": []
+        },
+        {
+          "name": "Цена до начала продаж",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/{{productId}}/price?date=2024-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "Некорректный id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/abc/goodsgroupname"
+          },
+          "response": []
+        },
+        {
+          "name": "Слишком большой id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/2147483648/goodsgroup"
+          },
+          "response": []
+        },
+        {
+          "name": "Несуществующий день месяца",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/goods/{{productId}}/price?date=2026-02-30"
+          },
+          "response": []
+        },
+        {
+          "name": "Отсутствует обязательный статус",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/{{clientId}}/orders"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

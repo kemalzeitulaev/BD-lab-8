@@ -1,8 +1,10 @@
 const { Router } = require("express");
 const db = require("../models");
 const { createController, respondError } = require("../controllers/crud.controller");
+const goods = require("../controllers/goods.controller");
 const createRouter = require("./crud.routes");
 const goodsGroupRoutes = require("./goodsgroup.routes");
+const goodsRoutes = require("./goods.routes");
 
 const resources = [
   ["manufacturers", db.Manufacturer],
@@ -22,6 +24,10 @@ const resources = [
 ];
 
 const router = Router();
+router.use("/goods", goodsRoutes);
+router.get(["/goodsgroups/:id/goods", "/categories/:id/goods"], goods.getActiveGoodsByGroup);
+router.get("/orders/:id/items", goods.getOrderItems);
+router.get("/clients/:id/orders", goods.getClientOrders);
 router.use(["/goodsgroups", "/categories"], goodsGroupRoutes);
 
 for (const [path, model] of resources) {

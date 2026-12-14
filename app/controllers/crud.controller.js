@@ -34,6 +34,13 @@ function badRequest(message) {
   return Object.assign(new Error(message), { status: 400 });
 }
 
+function positiveInteger(value, key) {
+  if (typeof value !== "string" || !/^[1-9][0-9]*$/.test(value) || Number(value) > 2147483647) {
+    throw badRequest(`Параметр ${key} должен быть положительным целым числом.`);
+  }
+  return Number(value);
+}
+
 function notFound(res) {
   return res.status(404).json({ message: "Запись не найдена." });
 }
@@ -56,13 +63,7 @@ function createController(model) {
   const order = keys.map((key) => [key, "ASC"]);
 
   function whereFrom(params) {
-    return Object.fromEntries(keys.map((key) => {
-      const value = params[key];
-      if (!/^[1-9][0-9]*$/.test(value) || Number(value) > 2147483647) {
-        throw badRequest(`Параметр ${key} должен быть положительным целым числом.`);
-      }
-      return [key, Number(value)];
-    }));
+    return Object.fromEntries(keys.map((key) => [key, positiveInteger(params[key], key)]));
   }
 
   function valuesFrom(body, allowed) {
@@ -116,4 +117,4 @@ function createController(model) {
   };
 }
 
-module.exports = { createController, respondError };
+module.exports = { badRequest, createController, notFound, positiveInteger, respondError, wrap };

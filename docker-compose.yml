@@ -1,4 +1,4 @@
-name: bd-lab-11
+name: bd-lab-12
 
 services:
   postgresdb:
@@ -7,13 +7,13 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-123456}
-      POSTGRES_DB: ${POSTGRES_DB:-electronics_store_lab11}
+      POSTGRES_DB: ${POSTGRES_DB:-electronics_store_lab12}
     ports:
-      - "127.0.0.1:${POSTGRES_LOCAL_PORT:-5437}:5432"
+      - "127.0.0.1:${POSTGRES_LOCAL_PORT:-5438}:5432"
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-electronics_store_lab11}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-electronics_store_lab12}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -30,9 +30,9 @@ services:
       DB_PORT: 5432
       DB_USER: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-123456}
-      DB_NAME: ${POSTGRES_DB:-electronics_store_lab11}
+      DB_NAME: ${POSTGRES_DB:-electronics_store_lab12}
     ports:
-      - "127.0.0.1:${NODE_LOCAL_PORT:-6871}:${NODE_DOCKER_PORT:-8080}"
+      - "127.0.0.1:${NODE_LOCAL_PORT:-6872}:${NODE_DOCKER_PORT:-8080}"
 
 volumes:
   db:
