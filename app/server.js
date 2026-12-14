@@ -21,6 +21,17 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok", service: "electronics-store-api" });
 });
 
+app.use("/api", require("./routes"));
+app.use((error, _req, res, next) => {
+  if (res.headersSent) return next(error);
+  if (error.status >= 400 && error.status < 500) {
+    const message = error.type === "entity.parse.failed" ? "Некорректный JSON." : error.message;
+    return res.status(error.status).json({ message });
+  }
+  console.error(error);
+  return res.status(500).json({ message: "Внутренняя ошибка сервера." });
+});
+
 async function start() {
   try {
     await db.sequelize.authenticate();
